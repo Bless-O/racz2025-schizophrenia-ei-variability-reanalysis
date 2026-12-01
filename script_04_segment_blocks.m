@@ -6,6 +6,8 @@
 % on the full 120 s. Adds Cohen's d and standard Benjamini-Hochberg q.
 % Participants without all 12 windows of a block are excluded from that
 % block only (sch_009, sch_044, sch_123 in block 4).
+% Ends with a mixed model (sigma ~ group*block + (1|participant)) for DA
+% across the four blocks, and the pooled group effect without the interaction.
 % Reference (paper, 30 s): DA var_Beta_hi t = 2.735, p = 0.0082, FDR p = 0.049.
 
 repo = fileparts(mfilename('fullpath'));
@@ -83,3 +85,16 @@ for b = 1:nb
 end
 
 writetable(out, fullfile(repo, ['segment_blocks_first120_' iv '.csv']))
+
+%% mixed model: DA sigma across the four 30 s blocks
+da = find(strcmp(rsnlab, 'DA'));
+[s_i, b_i] = ndgrid(1:ns, 1:4);
+L = table(categorical(s_i(:)), categorical(isSZ(s_i(:)), [false true], {'HC', 'SZ'}), ...
+          categorical(b_i(:)), reshape(sig(:, da, 1:4), [], 1), ...
+          'VariableNames', {'subj', 'group', 'block', 'sigma'});
+L = L(~isnan(L.sigma), :);
+lme_int = fitlme(L, 'sigma ~ group*block + (1|subj)');
+fprintf('\nGroup x block interaction:\n'), disp(anova(lme_int))
+lme_add = fitlme(L, 'sigma ~ group + block + (1|subj)');
+fprintf('Pooled group effect (no interaction):\n')
+disp(lme_add.Coefficients(strcmp(lme_add.Coefficients.Name, 'group_SZ'), :))
