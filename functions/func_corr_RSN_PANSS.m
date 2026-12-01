@@ -1,4 +1,4 @@
-function [ output_table ] = func_corr_RSN_PANSS( input_table, panss_table, conf_table, panss )
+function [ output_table ] = func_corr_RSN_PANSS( input_table, panss_table, conf_table, panss)
 
 % Function to compute correlations between spectral indices and PANSS
 % scores, after regressing out the effect of possible confounding
